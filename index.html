@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Hasan Farhat — Backend Developer</title>
+<meta name="description" content="Hasan Farhat — backend developer building the systems behind enterprise banking. Oracle ADF, PL/SQL, Java, Spring." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;450;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --bg:#07080C;
+  --bg-2:#0B0D14;
+  --surface:rgba(255,255,255,.026);
+  --surface-2:rgba(255,255,255,.05);
+  --text:#ECEDF2;
+  --muted:#878D9E;
+  --faint:#565C6E;
+  --accent:#FFB020;
+  --accent-deep:#F59300;
+  --indigo:#6E84FF;
+  --line:rgba(255,255,255,.08);
+  --line-soft:rgba(255,255,255,.05);
+  --ok:#46E08C;
+  --maxw:1140px;
+  --ease:cubic-bezier(.16,1,.3,1);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  font-family:"Inter",system-ui,sans-serif;background:var(--bg);color:var(--text);
+  line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden;
+}
+body.locked{overflow:hidden;height:100vh}
+a{color:inherit;text-decoration:none}
+::selection{background:var(--accent);color:#1a1205}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 30px}
+.mono{font-family:"JetBrains Mono",monospace}
+
+/* ---------- grain ---------- */
+.grain{position:fixed;inset:0;z-index:9998;pointer-events:none;opacity:.04;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* ---------- custom cursor ---------- */
+.cur-dot,.cur-ring{position:fixed;top:0;left:0;border-radius:50%;pointer-events:none;z-index:9999;
+  transform:translate(-50%,-50%);will-change:transform}
+.cur-dot{width:6px;height:6px;background:var(--accent)}
+.cur-ring{width:34px;height:34px;border:1px solid rgba(255,176,32,.5);transition:width .25s var(--ease),height .25s var(--ease),border-color .25s,background .25s}
+.cur-ring.hov{width:54px;height:54px;background:rgba(255,176,32,.08);border-color:rgba(255,176,32,.9)}
+@media (hover:none),(pointer:coarse){.cur-dot,.cur-ring{display:none}}
+
+/* ---------- scroll progress ---------- */
+.progress{position:fixed;top:0;left:0;height:2px;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-deep));z-index:60;box-shadow:0 0 12px var(--accent)}
+
+/* ---------- boot / preloader ---------- */
+#boot{position:fixed;inset:0;z-index:10000;background:var(--bg);display:flex;align-items:center;justify-content:center;
+  transition:opacity .7s var(--ease),visibility .7s}
+#boot.done{opacity:0;visibility:hidden}
+.boot-box{width:min(520px,86vw);font-family:"JetBrains Mono",monospace;font-size:.85rem}
+.boot-line{color:var(--muted);opacity:0;transform:translateY(4px);white-space:pre-wrap}
+.boot-line .ok{color:var(--ok)}
+.boot-line .a{color:var(--accent)}
+.boot-bar{height:2px;background:var(--line);margin-top:18px;border-radius:2px;overflow:hidden}
+.boot-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-deep))}
+
+/* ---------- nav ---------- */
+nav{position:fixed;top:0;left:0;right:0;z-index:55;display:flex;justify-content:space-between;align-items:center;
+  padding:20px 30px;transition:background .4s var(--ease),backdrop-filter .4s,padding .4s var(--ease),border-color .4s;
+  border-bottom:1px solid transparent}
+nav.solid{background:rgba(7,8,12,.72);backdrop-filter:blur(16px) saturate(140%);padding:13px 30px;border-bottom:1px solid var(--line)}
+.logo{font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:1.06rem;letter-spacing:-.01em;display:flex;align-items:center;gap:.55rem}
+.logo .sq{width:20px;height:20px;border-radius:6px;background:linear-gradient(135deg,var(--accent),var(--accent-deep));display:grid;place-items:center;
+  font-family:"JetBrains Mono",monospace;font-size:.66rem;font-weight:700;color:#1a1205;box-shadow:0 0 18px rgba(255,176,32,.4)}
+.nav-links{display:flex;gap:.4rem;align-items:center}
+.nav-links a{font-family:"JetBrains Mono",monospace;font-size:.8rem;color:var(--muted);padding:.45rem .7rem;border-radius:7px;transition:color .25s,background .25s}
+.nav-links a:hover{color:var(--text);background:var(--surface-2)}
+.nav-cta{color:#1a1205!important;background:var(--accent)!important;font-weight:700}
+.nav-cta:hover{background:var(--accent-deep)!important}
+@media(max-width:720px){.nav-links a:not(.nav-cta){display:none}}
+
+/* ---------- hero ---------- */
+header.hero{position:relative;min-height:100svh;display:flex;align-items:center;overflow:hidden}
+#dots{position:absolute;inset:0;z-index:0}
+.aurora{position:absolute;z-index:0;border-radius:50%;filter:blur(70px);opacity:.55;pointer-events:none}
+.aurora.a1{width:520px;height:520px;background:radial-gradient(circle,rgba(255,176,32,.4),transparent 62%);top:-120px;right:-60px}
+.aurora.a2{width:480px;height:480px;background:radial-gradient(circle,rgba(110,132,255,.32),transparent 62%);bottom:-160px;left:-120px}
+.hero-inner{position:relative;z-index:2;padding:130px 0 70px;width:100%}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center}
+.status{font-family:"JetBrains Mono",monospace;font-size:.78rem;color:var(--muted);display:inline-flex;align-items:center;gap:.6rem;
+  border:1px solid var(--line);background:var(--surface);border-radius:100px;padding:.42rem .9rem;margin-bottom:1.9rem}
+.dot-live{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 rgba(70,224,140,.6);animation:pulse 2.4s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(70,224,140,.5)}70%{box-shadow:0 0 0 10px rgba(70,224,140,0)}100%{box-shadow:0 0 0 0 rgba(70,224,140,0)}}
+.hero h1{font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:clamp(2.9rem,7.2vw,5.4rem);line-height:.98;letter-spacing:-.035em;margin-bottom:1.1rem}
+.hero h1 .accent{background:linear-gradient(120deg,var(--accent),#ffd271);-webkit-background-clip:text;background-clip:text;color:transparent}
+.role-line{font-family:"JetBrains Mono",monospace;font-size:clamp(.95rem,2vw,1.18rem);color:var(--muted);margin-bottom:1.5rem;min-height:1.4em}
+.role-line .pre{color:var(--faint)}
+.role-line .typed{color:var(--accent)}
+.role-line .caret{display:inline-block;width:9px;height:1.05em;background:var(--accent);margin-left:2px;transform:translateY(2px);animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.hero .lede{font-size:clamp(1rem,1.6vw,1.12rem);color:var(--muted);max-width:44ch;margin-bottom:2.3rem}
+.hero .lede b{color:var(--text);font-weight:600}
+.hero-actions{display:flex;gap:.85rem;flex-wrap:wrap;align-items:center}
+.btn{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:.86rem;padding:.85rem 1.4rem;border-radius:10px;
+  display:inline-flex;align-items:center;gap:.5rem;transition:transform .2s var(--ease),box-shadow .25s,background .25s,border-color .25s;will-change:transform}
+.btn-primary{background:var(--accent);color:#1a1205}
+.btn-primary:hover{box-shadow:0 14px 34px rgba(255,176,32,.3)}
+.btn-ghost{border:1px solid var(--line);color:var(--text);background:var(--surface)}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent)}
+
+/* ---------- terminal (signature) ---------- */
+.term{background:rgba(10,12,18,.82);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:14px;overflow:hidden;
+  box-shadow:0 30px 80px rgba(0,0,0,.55);font-family:"JetBrains Mono",monospace}
+.term-bar{display:flex;align-items:center;gap:.5rem;padding:.7rem .9rem;background:rgba(255,255,255,.03);border-bottom:1px solid var(--line)}
+.term-bar .tl{display:flex;gap:.45rem}
+.term-bar .tl i{width:11px;height:11px;border-radius:50%;display:block}
+.tl .r{background:#ff5f57}.tl .y{background:#febc2e}.tl .g{background:#28c840}
+.term-bar .title{font-size:.72rem;color:var(--faint);margin-left:auto}
+.term-body{padding:1rem 1.1rem;height:340px;overflow-y:auto;font-size:.84rem;line-height:1.7;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.term-body::-webkit-scrollbar{width:7px}.term-body::-webkit-scrollbar-thumb{background:var(--line);border-radius:4px}
+.t-line{opacity:0;transform:translateY(3px);animation:fadein .3s var(--ease) forwards}
+@keyframes fadein{to{opacity:1;transform:none}}
+.t-line.cmd{color:var(--text)}
+.t-line .pmt{color:var(--accent)}
+.t-line .path{color:var(--indigo)}
+.t-out{color:var(--muted)}
+.t-out .hl{color:var(--accent);font-weight:700}
+.t-out .cy{color:var(--indigo)}
+.t-out a{color:var(--text);border-bottom:1px dotted var(--muted)}
+.t-out a:hover{color:var(--accent);border-color:var(--accent)}
+.t-input-row{display:flex;align-items:center;gap:.5rem;padding:.2rem 1.1rem 1rem}
+.t-input-row .pmt{color:var(--accent);font-family:"JetBrains Mono",monospace;font-size:.84rem;white-space:nowrap}
+#tinput{flex:1;background:transparent;border:none;outline:none;color:var(--text);font-family:"JetBrains Mono",monospace;font-size:.84rem;caret-color:var(--accent)}
+.t-chips{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.9rem}
+.t-chip{font-family:"JetBrains Mono",monospace;font-size:.72rem;color:var(--muted);background:var(--surface);border:1px solid var(--line);
+  border-radius:6px;padding:.25rem .55rem;cursor:pointer;transition:.2s}
+.t-chip:hover{color:var(--accent);border-color:var(--accent);background:rgba(255,176,32,.06)}
+
+@media(max-width:880px){.hero-grid{grid-template-columns:1fr;gap:34px}.term-body{height:280px}}
+
+.scroll-cue{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);font-family:"JetBrains Mono",monospace;
+  font-size:.7rem;color:var(--faint);display:flex;flex-direction:column;align-items:center;gap:.4rem;z-index:2}
+.scroll-cue .bar{width:1px;height:30px;background:linear-gradient(var(--accent),transparent);animation:drop 2s infinite}
+@keyframes drop{0%{opacity:0;transform:scaleY(.3);transform-origin:top}40%{opacity:1}100%{opacity:0;transform:scaleY(1);transform-origin:top}}
+
+/* ---------- sections ---------- */
+section{padding:clamp(80px,11vw,140px) 0;position:relative}
+.eyebrow{font-family:"JetBrains Mono",monospace;font-size:.78rem;letter-spacing:.04em;color:var(--accent-deep);
+  display:inline-flex;align-items:center;gap:.55rem;margin-bottom:1.5rem}
+.eyebrow::before{content:"";width:26px;height:1px;background:var(--accent-deep)}
+h2.title{font-family:"Space Grotesk",sans-serif;font-weight:600;font-size:clamp(1.9rem,4.4vw,3.1rem);letter-spacing:-.025em;line-height:1.04;margin-bottom:2.6rem}
+
+/* about — bento */
+.bento{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:minmax(120px,auto);gap:16px}
+.cell{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:1.6rem;position:relative;overflow:hidden;
+  transition:border-color .35s,background .35s,transform .35s var(--ease)}
+.cell:hover{border-color:rgba(255,176,32,.4);background:var(--surface-2)}
+.cell.lead{grid-column:span 2;grid-row:span 2;display:flex;flex-direction:column;justify-content:space-between}
+.cell.wide{grid-column:span 2}
+.cell .k{font-family:"JetBrains Mono",monospace;font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--faint);margin-bottom:.7rem}
+.cell .big{font-family:"Space Grotesk",sans-serif;font-weight:600;font-size:clamp(1.3rem,2.4vw,1.9rem);letter-spacing:-.01em;line-height:1.18}
+.cell .big .hl{color:var(--accent)}
+.cell .num{font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:clamp(2rem,5vw,3rem);letter-spacing:-.03em;color:var(--accent);line-height:1}
+.cell .sub{color:var(--muted);font-size:.92rem;margin-top:.35rem}
+.cell .glow{position:absolute;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(255,176,32,.18),transparent 65%);
+  bottom:-90px;right:-70px;opacity:0;transition:opacity .4s}
+.cell:hover .glow{opacity:1}
+@media(max-width:860px){.bento{grid-template-columns:repeat(2,1fr)}.cell.lead{grid-column:span 2}}
+@media(max-width:520px){.bento{grid-template-columns:1fr}.cell.lead,.cell.wide{grid-column:span 1}}
+
+/* experience */
+.timeline{display:grid;gap:0}
+.job{display:grid;grid-template-columns:210px 1fr;gap:2.2rem;padding:2.3rem 0;border-top:1px solid var(--line);
+  transition:padding-left .4s var(--ease)}
+.job:hover{padding-left:.7rem}
+.job:first-child{border-top:none}
+.job-meta .per{font-family:"JetBrains Mono",monospace;font-size:.8rem;color:var(--accent);display:block;margin-bottom:.45rem}
+.job-meta .loc{color:var(--faint);font-size:.86rem}
+.job-meta .tag{display:inline-block;margin-top:.7rem;font-family:"JetBrains Mono",monospace;font-size:.68rem;color:var(--indigo);
+  border:1px solid rgba(110,132,255,.3);border-radius:5px;padding:.15rem .5rem}
+.job-role{font-family:"Space Grotesk",sans-serif;font-weight:600;font-size:1.5rem;letter-spacing:-.01em;margin-bottom:.95rem}
+.job-role .co{color:var(--accent)}
+.job ul{list-style:none;display:grid;gap:.6rem}
+.job li{position:relative;padding-left:1.5rem;color:var(--muted);font-size:.98rem}
+.job li::before{content:"→";position:absolute;left:0;color:var(--accent);font-weight:700}
+.job li b{color:var(--text);font-weight:600}
+@media(max-width:680px){.job{grid-template-columns:1fr;gap:1rem}.job:hover{padding-left:0}}
+
+/* skills */
+.marquee{overflow:hidden;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:1.1rem 0;margin-bottom:2.6rem;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.marquee .track{display:flex;gap:2.4rem;width:max-content;animation:scroll-x 28s linear infinite}
+.marquee:hover .track{animation-play-state:paused}
+@keyframes scroll-x{to{transform:translateX(-50%)}}
+.marquee span{font-family:"Space Grotesk",sans-serif;font-weight:600;font-size:1.5rem;color:var(--faint);white-space:nowrap;display:flex;align-items:center;gap:2.4rem;transition:color .25s}
+.marquee span:hover{color:var(--accent)}
+.marquee span::after{content:"◇";color:var(--accent-deep);font-size:.7rem}
+.skill-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.skill-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:1.6rem;transition:border-color .35s,transform .35s var(--ease)}
+.skill-card:hover{border-color:rgba(255,176,32,.4)}
+.skill-card h3{font-family:"JetBrains Mono",monospace;font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--accent-deep);margin-bottom:1.1rem;display:flex;justify-content:space-between}
+.skill-card h3 .n{color:var(--faint);font-weight:400}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem}
+.chip{font-family:"JetBrains Mono",monospace;font-size:.78rem;background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:7px;padding:.32rem .6rem;color:var(--text);transition:.22s}
+.chip:hover{background:var(--accent);color:#1a1205;transform:translateY(-2px);border-color:var(--accent)}
+@media(max-width:820px){.skill-cols{grid-template-columns:1fr}}
+
+/* education */
+.edu{display:grid;grid-template-columns:auto 1fr auto;gap:1.6rem;align-items:center;padding:1.7rem 0;border-top:1px solid var(--line);transition:padding-left .35s var(--ease)}
+.edu:first-child{border-top:none}
+.edu:hover{padding-left:.6rem}
+.edu .mk{font-family:"JetBrains Mono",monospace;font-size:1.1rem;font-weight:700;color:var(--accent);width:44px;height:44px;border:1px solid var(--line);border-radius:10px;display:grid;place-items:center}
+.edu .deg{font-family:"Space Grotesk",sans-serif;font-weight:600;font-size:1.14rem}
+.edu .sch{color:var(--faint);font-size:.9rem;margin-top:.15rem}
+.edu .yr{font-family:"JetBrains Mono",monospace;font-size:.8rem;color:var(--muted);white-space:nowrap}
+@media(max-width:560px){.edu{grid-template-columns:auto 1fr}.edu .yr{grid-column:2}}
+
+/* contact */
+.contact-card{position:relative;background:linear-gradient(160deg,rgba(255,176,32,.07),rgba(110,132,255,.05));border:1px solid var(--line);
+  border-radius:24px;padding:clamp(2.4rem,6vw,4.5rem);text-align:center;overflow:hidden}
+.contact-card .aura{position:absolute;inset:0;background:radial-gradient(circle at 50% 0%,rgba(255,176,32,.16),transparent 60%);pointer-events:none}
+.contact-card h2{position:relative;font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:clamp(2.1rem,6vw,3.8rem);letter-spacing:-.03em;line-height:1.02;margin-bottom:1.3rem}
+.contact-card h2 .accent{color:var(--accent)}
+.contact-card p{position:relative;color:var(--muted);font-size:1.08rem;max-width:46ch;margin:0 auto 2.4rem}
+.c-actions{position:relative;display:flex;gap:.85rem;justify-content:center;flex-wrap:wrap}
+.clinks{position:relative;margin-top:2.6rem;display:flex;gap:1.8rem;justify-content:center;flex-wrap:wrap;font-family:"JetBrains Mono",monospace;font-size:.84rem}
+.clinks a{color:var(--muted);transition:color .25s;display:inline-flex;gap:.4rem;align-items:center}
+.clinks a:hover{color:var(--accent)}
+
+footer{border-top:1px solid var(--line);padding:2.4rem 0;font-family:"JetBrains Mono",monospace;font-size:.76rem;color:var(--faint)}
+.foot-inner{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;align-items:center}
+.foot-inner .ok{color:var(--ok)}
+
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
+.reveal.in{opacity:1;transform:none}
+
+@media(prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  .reveal{opacity:1;transform:none}
+  .marquee .track{animation:none!important}
+  #boot{display:none!important}
+}
+</style>
+</head>
+<body class="locked">
+
+<div class="grain"></div>
+<div class="cur-dot" id="curDot"></div>
+<div class="cur-ring" id="curRing"></div>
+<div class="progress" id="progress"></div>
+
+<!-- BOOT -->
+<div id="boot">
+  <div class="boot-box">
+    <div id="bootLines"></div>
+    <div class="boot-bar"><i id="bootBar"></i></div>
+  </div>
+</div>
+
+<nav id="nav">
+  <a href="#top" class="logo" data-cursor><span class="sq">HF</span>Hasan Farhat</a>
+  <div class="nav-links">
+    <a href="#about" data-cursor>about</a>
+    <a href="#experience" data-cursor>experience</a>
+    <a href="#skills" data-cursor>skills</a>
+    <a href="#education" data-cursor>education</a>
+    <a href="#contact" class="nav-cta" data-cursor>Get in touch</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero" id="top">
+  <canvas id="dots"></canvas>
+  <div class="aurora a1"></div>
+  <div class="aurora a2"></div>
+  <div class="wrap hero-inner">
+    <div class="hero-grid">
+      <div class="hero-left">
+        <span class="status"><span class="dot-live"></span>Open to backend &amp; full-stack roles</span>
+        <h1>Backend that<br><span class="accent">banks run on.</span></h1>
+        <div class="role-line"><span class="pre">~$ role:</span> <span class="typed" id="typed"></span><span class="caret"></span></div>
+        <p class="lede">I'm <b>Hasan Farhat</b> — I build the database logic and services behind <b>enterprise banking systems</b>. Try the terminal&nbsp;→ type <b>help</b>.</p>
+        <div class="hero-actions">
+          <a href="#experience" class="btn btn-primary" data-cursor data-magnetic>View experience</a>
+          <a href="#contact" class="btn btn-ghost" data-cursor data-magnetic>Contact me</a>
+        </div>
+      </div>
+
+      <!-- TERMINAL -->
+      <div class="term" id="term" data-cursor>
+        <div class="term-bar">
+          <div class="tl"><i class="r"></i><i class="y"></i><i class="g"></i></div>
+          <span class="title">hasan@portfolio: ~</span>
+        </div>
+        <div class="term-body" id="termBody"></div>
+        <div class="t-input-row">
+          <span class="pmt">hasan@portfolio:~$</span>
+          <input id="tinput" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Terminal input" />
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="scroll-cue"><span>scroll</span><span class="bar"></span></div>
+</header>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="wrap">
+    <span class="eyebrow reveal">about</span>
+    <h2 class="title reveal">The person behind the commits.</h2>
+    <div class="bento">
+      <div class="cell lead reveal" data-tilt data-cursor>
+        <div class="k">profile</div>
+        <div class="big">I build <span class="hl">efficient, scalable backend systems</span> — the kind that have to be correct every single time, because money is on the line.</div>
+        <div class="sub">Database logic, business rules and services that keep banking platforms reliable under load.</div>
+        <div class="glow"></div>
+      </div>
+      <div class="cell reveal" data-tilt data-cursor>
+        <div class="k">experience</div>
+        <div class="num" data-count="5" data-suffix="+">0</div>
+        <div class="sub">years shipping production code</div>
+        <div class="glow"></div>
+      </div>
+      <div class="cell reveal" data-tilt data-cursor>
+        <div class="k">languages</div>
+        <div class="num" data-count="10">0</div>
+        <div class="sub">in the toolbox</div>
+        <div class="glow"></div>
+      </div>
+      <div class="cell wide reveal" data-tilt data-cursor>
+        <div class="k">based in</div>
+        <div class="big">Beirut, Lebanon <span class="hl">·</span> open to remote</div>
+        <div class="sub">Collaborating with analysts &amp; stakeholders to turn requirements into clean, maintainable code.</div>
+        <div class="glow"></div>
+      </div>
+      <div class="cell reveal" data-tilt data-cursor>
+        <div class="k">core stack</div>
+        <div class="big">Oracle ADF<br>PL/SQL · Java</div>
+        <div class="glow"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+  <div class="wrap">
+    <span class="eyebrow reveal">experience</span>
+    <h2 class="title reveal">Where I've shipped.</h2>
+    <div class="timeline">
+      <article class="job reveal" data-cursor>
+        <div class="job-meta">
+          <span class="per">JAN 2024 — PRESENT</span>
+          <span class="loc">Beirut, Lebanon</span>
+          <span class="tag">current</span>
+        </div>
+        <div>
+          <h3 class="job-role">Software Engineer <span class="co">@ Capital Banking Solutions</span></h3>
+          <ul>
+            <li>Develop and ship features for core banking systems using <b>Oracle ADF</b>, with extensive <b>PL/SQL</b> for backend database operations.</li>
+            <li>Optimize ADF applications for better <b>scalability</b> and user experience.</li>
+            <li>Partner with business analysts and stakeholders to ensure optimal system performance.</li>
+            <li>Manage version control and change tracking with <b>SVN</b>.</li>
+          </ul>
+        </div>
+      </article>
+      <article class="job reveal" data-cursor>
+        <div class="job-meta">
+          <span class="per">JAN 2022 — JAN 2024</span>
+          <span class="loc">Beirut, Lebanon</span>
+        </div>
+        <div>
+          <h3 class="job-role">Software Engineer <span class="co">@ Azentio</span></h3>
+          <ul>
+            <li>Built and maintained robust backend solutions powering production applications with the <b>Spring framework</b>.</li>
+            <li>Designed and implemented <b>RESTful APIs</b> for seamless frontend–backend communication.</li>
+            <li>Collaborated with cross-functional teams to integrate features and enhance system performance.</li>
+            <li>Delivered well-documented, maintainable code; worked <b>Agile</b> with Jira and contributed to code reviews.</li>
+          </ul>
+        </div>
+      </article>
+      <article class="job reveal" data-cursor>
+        <div class="job-meta">
+          <span class="per">JAN 2021 — DEC 2021</span>
+          <span class="loc">Remote</span>
+        </div>
+        <div>
+          <h3 class="job-role">Software Developer <span class="co">@ Freelance</span></h3>
+          <ul>
+            <li>Designed and implemented <b>RESTful APIs</b> bridging front-end and back-end systems.</li>
+            <li>Worked closely with teams to integrate new features smoothly.</li>
+            <li>Delivered well-designed, documented and maintainable code.</li>
+          </ul>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="wrap">
+    <span class="eyebrow reveal">skills</span>
+    <h2 class="title reveal">The toolbox.</h2>
+  </div>
+  <div class="marquee reveal">
+    <div class="track">
+      <span>Oracle ADF</span><span>PL/SQL</span><span>Java</span><span>Spring Boot</span><span>REST APIs</span><span>Python</span><span>C#</span><span>Docker</span><span>Linux</span><span>SVN</span>
+      <span>Oracle ADF</span><span>PL/SQL</span><span>Java</span><span>Spring Boot</span><span>REST APIs</span><span>Python</span><span>C#</span><span>Docker</span><span>Linux</span><span>SVN</span>
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="skill-cols">
+      <div class="skill-card reveal" data-tilt data-cursor>
+        <h3>Languages <span class="n">10</span></h3>
+        <div class="chips"><span class="chip">Java</span><span class="chip">Python</span><span class="chip">C#</span><span class="chip">C</span><span class="chip">PHP</span><span class="chip">JavaScript</span><span class="chip">HTML</span><span class="chip">CSS</span><span class="chip">R</span><span class="chip">Assembly</span></div>
+      </div>
+      <div class="skill-card reveal" data-tilt data-cursor>
+        <h3>Data &amp; DB <span class="n">05</span></h3>
+        <div class="chips"><span class="chip">Oracle</span><span class="chip">PL/SQL</span><span class="chip">MySQL</span><span class="chip">SQLite</span><span class="chip">Firebase</span></div>
+      </div>
+      <div class="skill-card reveal" data-tilt data-cursor>
+        <h3>Frameworks &amp; Tools</h3>
+        <div class="chips"><span class="chip">Oracle ADF</span><span class="chip">Spring Boot</span><span class="chip">Spring</span><span class="chip">REST APIs</span><span class="chip">Laravel</span><span class="chip">ASP.NET</span><span class="chip">Docker</span><span class="chip">Linux</span><span class="chip">Apache2</span><span class="chip">Git</span><span class="chip">SVN</span><span class="chip">Postman</span><span class="chip">SOAPUI</span><span class="chip">DBeaver</span><span class="chip">Agile</span><span class="chip">Bootstrap</span><span class="chip">Eclipse JEE</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EDUCATION -->
+<section id="education">
+  <div class="wrap">
+    <span class="eyebrow reveal">education</span>
+    <h2 class="title reveal">Academic track.</h2>
+    <div class="edu reveal" data-cursor>
+      <span class="mk">M2</span>
+      <div><div class="deg">Master's in Web Development</div><div class="sch">Lebanese University, Hadath</div></div>
+      <span class="yr">2021 — 2022</span>
+    </div>
+    <div class="edu reveal" data-cursor>
+      <span class="mk">M1</span>
+      <div><div class="deg">Master's in Computer Science</div><div class="sch">Lebanese University, Hadath</div></div>
+      <span class="yr">2020 — 2021</span>
+    </div>
+    <div class="edu reveal" data-cursor>
+      <span class="mk">BS</span>
+      <div><div class="deg">B.S. in Computer Science</div><div class="sch">Lebanese University, Hadath</div></div>
+      <span class="yr">2017 — 2020</span>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="wrap">
+    <div class="contact-card reveal">
+      <div class="aura"></div>
+      <h2>Let's build something <span class="accent">solid.</span></h2>
+      <p>Have a backend problem worth solving, or a role you think I'd fit? My inbox is open.</p>
+      <div class="c-actions">
+        <a href="mailto:Hassanfarhat800@gmail.com" class="btn btn-primary" data-cursor data-magnetic>Email me</a>
+        <a href="https://www.linkedin.com/in/hasan-farhat/" target="_blank" rel="noopener" class="btn btn-ghost" data-cursor data-magnetic>LinkedIn</a>
+      </div>
+      <div class="clinks">
+        <a href="mailto:Hassanfarhat800@gmail.com" data-cursor>✉ Hassanfarhat800@gmail.com</a>
+        <a href="tel:+96176918235" data-cursor>☎ +961 76 918235</a>
+        <a href="https://www.linkedin.com/in/hasan-farhat/" target="_blank" rel="noopener" data-cursor>in/hasan-farhat</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot-inner">
+    <span>© <span id="yr"></span> Hasan Farhat</span>
+    <span><span class="ok">●</span> All systems operational · Beirut, LB</span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const touch = window.matchMedia('(hover:none),(pointer:coarse)').matches;
+
+  /* ---------- year ---------- */
+  document.getElementById('yr').textContent = new Date().getFullYear();
+
+  /* ---------- boot sequence ---------- */
+  const boot = document.getElementById('boot');
+  const bootLines = document.getElementById('bootLines');
+  const bootBar = document.getElementById('bootBar');
+  const lines = [
+    "<span class='a'>$</span> initializing portfolio.sys ...",
+    "<span class='ok'>✓</span> loading profile :: Hasan Farhat",
+    "<span class='ok'>✓</span> mounting modules :: oracle-adf · pl/sql · java",
+    "<span class='ok'>✓</span> establishing db connection ............ <span class='ok'>OK</span>",
+    "<span class='a'>➜</span> ready. launching interface ..."
+  ];
+  function runBoot(){
+    let i=0;
+    const step=()=>{
+      if(i<lines.length){
+        const el=document.createElement('div');
+        el.className='boot-line';el.innerHTML=lines[i];
+        bootLines.appendChild(el);
+        requestAnimationFrame(()=>{el.style.transition='opacity .25s, transform .25s';el.style.opacity='1';el.style.transform='none';});
+        bootBar.style.transition='width .3s';
+        bootBar.style.width=((i+1)/lines.length*100)+'%';
+        i++;setTimeout(step, 230);
+      } else {
+        setTimeout(()=>{boot.classList.add('done');document.body.classList.remove('locked');startTyped();}, 360);
+      }
+    };
+    step();
+  }
+  if(reduce){ boot.classList.add('done'); document.body.classList.remove('locked'); }
+  else { runBoot(); }
+
+  /* ---------- custom cursor ---------- */
+  if(!touch && !reduce){
+    const dot=document.getElementById('curDot'), ring=document.getElementById('curRing');
+    let mx=innerWidth/2,my=innerHeight/2,rx=mx,ry=my;
+    addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;dot.style.transform=`translate(${mx}px,${my}px) translate(-50%,-50%)`;},{passive:true});
+    (function loop(){rx+=(mx-rx)*.18;ry+=(my-ry)*.18;ring.style.transform=`translate(${rx}px,${ry}px) translate(-50%,-50%)`;requestAnimationFrame(loop);})();
+    document.querySelectorAll('[data-cursor]').forEach(el=>{
+      el.addEventListener('mouseenter',()=>ring.classList.add('hov'));
+      el.addEventListener('mouseleave',()=>ring.classList.remove('hov'));
+    });
+  }
+
+  /* ---------- scroll progress + nav ---------- */
+  const prog=document.getElementById('progress'), nav=document.getElementById('nav');
+  addEventListener('scroll',()=>{
+    const h=document.documentElement.scrollHeight-innerHeight;
+    prog.style.width=(scrollY/h*100)+'%';
+    nav.classList.toggle('solid',scrollY>60);
+  },{passive:true});
+
+  /* ---------- hero dot field ---------- */
+  if(!reduce){
+    const cv=document.getElementById('dots'), ctx=cv.getContext('2d');
+    let w,h,dots=[],mouse={x:-999,y:-999},dpr=Math.min(devicePixelRatio||1,2);
+    const GAP=42, R=1.3;
+    function build(){
+      w=cv.clientWidth;h=cv.clientHeight;cv.width=w*dpr;cv.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+      dots=[];
+      for(let y=GAP/2;y<h;y+=GAP){for(let x=GAP/2;x<w;x+=GAP){dots.push({x,y});}}
+    }
+    function draw(){
+      ctx.clearRect(0,0,w,h);
+      for(const d of dots){
+        const dx=d.x-mouse.x, dy=d.y-mouse.y, dist=Math.hypot(dx,dy);
+        const near=Math.max(0,1-dist/150);
+        const r=R+near*2.6;
+        ctx.beginPath();ctx.arc(d.x,d.y,r,0,6.283);
+        ctx.fillStyle=`rgba(255,176,32,${0.08+near*0.75})`;ctx.fill();
+      }
+      requestAnimationFrame(draw);
+    }
+    const hero=document.getElementById('top');
+    hero.addEventListener('mousemove',e=>{const r=cv.getBoundingClientRect();mouse.x=e.clientX-r.left;mouse.y=e.clientY-r.top;},{passive:true});
+    hero.addEventListener('mouseleave',()=>{mouse.x=-999;mouse.y=-999;});
+    addEventListener('resize',build);
+    build();draw();
+  }
+
+  /* ---------- hero typing rotator ---------- */
+  const roles=["Backend Developer","PL/SQL Engineer","Oracle ADF Specialist","Banking Systems","API Builder"];
+  function startTyped(){
+    if(reduce){document.getElementById('typed').textContent=roles[0];return;}
+    const el=document.getElementById('typed');let ri=0,ci=0,del=false;
+    (function tick(){
+      const word=roles[ri];
+      el.textContent=word.slice(0,ci);
+      if(!del){ ci++; if(ci>word.length){del=true;setTimeout(tick,1300);return;} }
+      else{ ci--; if(ci<0){del=false;ri=(ri+1)%roles.length;ci=0;} }
+      setTimeout(tick, del?42:78);
+    })();
+  }
+
+  /* ---------- reveal on scroll ---------- */
+  const io=new IntersectionObserver((es)=>{
+    es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});
+  },{threshold:.12,rootMargin:'0px 0px -7% 0px'});
+  document.querySelectorAll('.reveal').forEach((el,i)=>{el.style.transitionDelay=(i%4*55)+'ms';io.observe(el);});
+
+  /* ---------- animated counters ---------- */
+  const cio=new IntersectionObserver((es)=>{
+    es.forEach(e=>{
+      if(!e.isIntersecting)return;
+      const el=e.target, target=+el.dataset.count, suf=el.dataset.suffix||'';
+      let n=0;const dur=1100,t0=performance.now();
+      const run=(t)=>{const p=Math.min(1,(t-t0)/dur);n=Math.round((1-Math.pow(1-p,3))*target);el.textContent=n+suf;if(p<1)requestAnimationFrame(run);};
+      requestAnimationFrame(run);cio.unobserve(el);
+    });
+  },{threshold:.6});
+  document.querySelectorAll('[data-count]').forEach(el=>cio.observe(el));
+
+  /* ---------- magnetic buttons ---------- */
+  if(!touch && !reduce){
+    document.querySelectorAll('[data-magnetic]').forEach(el=>{
+      el.addEventListener('mousemove',e=>{const r=el.getBoundingClientRect();const x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;el.style.transform=`translate(${x*.28}px,${y*.4}px)`;});
+      el.addEventListener('mouseleave',()=>{el.style.transform='';});
+    });
+  }
+
+  /* ---------- tilt cards ---------- */
+  if(!touch && !reduce){
+    document.querySelectorAll('[data-tilt]').forEach(el=>{
+      el.addEventListener('mousemove',e=>{const r=el.getBoundingClientRect();const px=(e.clientX-r.left)/r.width-.5,py=(e.clientY-r.top)/r.height-.5;el.style.transform=`perspective(800px) rotateY(${px*5}deg) rotateX(${-py*5}deg) translateY(-3px)`;});
+      el.addEventListener('mouseleave',()=>{el.style.transform='';});
+    });
+  }
+
+  /* =================== TERMINAL =================== */
+  const body=document.getElementById('termBody');
+  const input=document.getElementById('tinput');
+  const term=document.getElementById('term');
+  const PROMPT="<span class='pmt'>hasan@portfolio</span>:<span class='path'>~</span>$";
+  const history=[]; let hi=-1;
+
+  const C = {
+    help(){return [
+      "Available commands:",
+      "  <span class='hl'>whoami</span>      who is this guy",
+      "  <span class='hl'>skills</span>      languages, databases &amp; tools",
+      "  <span class='hl'>experience</span>  work history",
+      "  <span class='hl'>education</span>   degrees",
+      "  <span class='hl'>stack</span>       core tech stack",
+      "  <span class='hl'>contact</span>     how to reach me",
+      "  <span class='hl'>clear</span>       wipe the screen",
+      "  <span class='cy'>hint:</span> try '<span class='hl'>sudo hire-me</span>' :)"
+    ];},
+    whoami(){return [
+      "Hasan Farhat — backend developer, Beirut, Lebanon.",
+      "I build the database logic &amp; services behind enterprise",
+      "banking systems. 5+ years shipping production code.",
+      "Currently @ <span class='hl'>Capital Banking Solutions</span>."
+    ];},
+    about(){return this.whoami();},
+    skills(){return [
+      "<span class='cy'>languages</span>  Java · Python · C# · C · PHP · JavaScript · R · Assembly",
+      "<span class='cy'>databases</span>  Oracle · PL/SQL · MySQL · SQLite · Firebase",
+      "<span class='cy'>backend  </span>  Oracle ADF · Spring Boot · Spring · REST APIs · Laravel · ASP.NET",
+      "<span class='cy'>devops   </span>  Docker · Linux · Apache2 · Git · SVN · Postman · SOAPUI"
+    ];},
+    experience(){return [
+      "<span class='hl'>2024 — now </span>  Software Engineer @ Capital Banking Solutions",
+      "             Oracle ADF + PL/SQL, scaling core banking features.",
+      "<span class='hl'>2022 — 2024</span>  Software Engineer @ Azentio",
+      "             Spring backends, RESTful APIs, Agile delivery.",
+      "<span class='hl'>2021 — 2021</span>  Software Developer @ Freelance",
+      "             REST APIs bridging front-end &amp; back-end."
+    ];},
+    work(){return this.experience();},
+    education(){return [
+      "<span class='hl'>M2</span> Master's, Web Development   — Lebanese University, Hadath (2022)",
+      "<span class='hl'>M1</span> Master's, Computer Science  — Lebanese University, Hadath (2021)",
+      "<span class='hl'>BS</span> B.S., Computer Science      — Lebanese University, Hadath (2020)"
+    ];},
+    edu(){return this.education();},
+    stack(){return ["<span class='hl'>Oracle ADF</span> · <span class='hl'>PL/SQL</span> · <span class='hl'>Java</span> · <span class='hl'>Spring</span> · REST APIs"];},
+    contact(){return [
+      "email     <a href='mailto:Hassanfarhat800@gmail.com'>Hassanfarhat800@gmail.com</a>",
+      "phone     <a href='tel:+96176918235'>+961 76 918235</a>",
+      "linkedin  <a href='https://www.linkedin.com/in/hasan-farhat/' target='_blank' rel='noopener'>in/hasan-farhat</a>",
+      "location  Beirut, Lebanon"
+    ];},
+    ls(){return ["about/  experience/  skills/  education/  contact/  <span class='hl'>resume.pdf</span>"];},
+    pwd(){return ["/home/hasan/portfolio"];},
+    date(){return [new Date().toString()];},
+    "sudo hire-me"(){return [
+      "<span class='hl'>[sudo]</span> password for recruiter: ********",
+      "<span class='ok'>✓</span> access granted.",
+      "Excellent choice. Let's talk → <a href='mailto:Hassanfarhat800@gmail.com'>Hassanfarhat800@gmail.com</a> ☕"
+    ];},
+    sudo(){return ["usage: try <span class='hl'>sudo hire-me</span> ;)"];}
+  };
+
+  function addLine(html, cls){
+    const el=document.createElement('div');
+    el.className='t-line '+(cls||'');
+    el.innerHTML=html;
+    body.appendChild(el);
+    body.scrollTop=body.scrollHeight;
+    return el;
+  }
+  function printOut(arr){
+    arr.forEach((ln,i)=>{
+      const el=addLine("<span class='t-out'>"+ln+"</span>");
+      el.style.animationDelay=(i*55)+'ms';
+    });
+  }
+  function run(raw){
+    const cmd=raw.trim();
+    addLine(`${PROMPT} <span class='cmd'>${cmd.replace(/</g,'&lt;')}</span>`);
+    if(!cmd) return;
+    history.unshift(cmd); hi=-1;
+    const key=cmd.toLowerCase();
+    if(key==='clear'||key==='cls'){ body.innerHTML=''; return; }
+    const fn=C[key];
+    if(fn){ printOut(fn.call(C)); }
+    else{
+      printOut([`command not found: <span class='hl'>${cmd.replace(/</g,'&lt;')}</span>. type '<span class='hl'>help</span>' for options.`]);
+    }
+    // chips after first interaction removed to keep it clean
+  }
+
+  // intro
+  function termIntro(){
+    addLine("<span class='t-out'>Welcome. This is an interactive terminal — type a command.</span>");
+    addLine("<span class='t-out'>Type <span class='hl'>help</span> to see what's available.</span>");
+    const chipWrap=document.createElement('div');
+    chipWrap.className='t-chips';
+    ['help','whoami','skills','experience','contact'].forEach(c=>{
+      const b=document.createElement('span');b.className='t-chip';b.textContent=c;
+      b.addEventListener('click',()=>{input.value=c;run(c);input.value='';input.focus();});
+      chipWrap.appendChild(b);
+    });
+    body.appendChild(chipWrap);
+  }
+  termIntro();
+
+  input.addEventListener('keydown',e=>{
+    if(e.key==='Enter'){ run(input.value); input.value=''; }
+    else if(e.key==='ArrowUp'){ e.preventDefault(); if(hi<history.length-1){hi++;input.value=history[hi]||'';} }
+    else if(e.key==='ArrowDown'){ e.preventDefault(); if(hi>0){hi--;input.value=history[hi]||'';}else{hi=-1;input.value='';} }
+    else if(e.key==='Tab'){ e.preventDefault();
+      const keys=Object.keys(C).filter(k=>k.startsWith(input.value.toLowerCase()));
+      if(keys.length)input.value=keys[0];
+    }
+  });
+  // focus terminal when clicking anywhere in it
+  term.addEventListener('click',()=>input.focus());
+})();
+</script>
+</body>
+</html>
